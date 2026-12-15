@@ -463,26 +463,7 @@ impl eframe::App for LspStudioApp {
         ctx.set_zoom_factor(self.ui_scale);
         self.handle_screenshot_lifecycle(&ctx);
 
-        let (parse_us, sym_count, diag_count, err_count, tok_count) =
-            if let Some(doc) = self.server.documents.get(DEMO_URI) {
-                let errs = doc
-                    .analysis
-                    .diagnostics
-                    .iter()
-                    .filter(|d| d.severity == Some(DiagnosticSeverity::Error as u32))
-                    .count();
-                (
-                    doc.analysis.parse_time_us,
-                    doc.analysis.symbols.len(),
-                    doc.analysis.diagnostics.len(),
-                    errs,
-                    doc.analysis.tokens.len(),
-                )
-            } else {
-                (0, 0, 0, 0, 0)
-            };
-
-        // Top bar (custom borderless title bar: background drag/double-click sits UNDERNEATH all buttons)
+        // Global top bar (clean chrome — per-LSP stats live inside each LSP's own workspace)
         let is_maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
         egui::Panel::top("top_header")
             .frame(
@@ -671,29 +652,6 @@ impl eframe::App for LspStudioApp {
                         {
                             self.active_tab = ActiveTab::WireMonitor;
                         }
-                        ui.add_space(8.0);
-                        metric_pill(
-                            ui,
-                            self.lang.metric_diagnostics(),
-                            &format!("{}", diag_count),
-                            if err_count > 0 {
-                                Color32::from_rgb(248, 113, 113)
-                            } else {
-                                Color32::from_rgb(251, 191, 36)
-                            },
-                        );
-                        metric_pill(
-                            ui,
-                            self.lang.metric_symbols(),
-                            &format!("{}", sym_count),
-                            Color32::from_rgb(232, 132, 82),
-                        );
-                        metric_pill(
-                            ui,
-                            self.lang.metric_analysis(),
-                            &format!("{} µs", parse_us),
-                            Color32::from_rgb(82, 214, 146),
-                        );
                     });
                 });
             });
@@ -831,12 +789,9 @@ impl eframe::App for LspStudioApp {
                     );
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.label(
-                            RichText::new(format!(
-                                "FerriLSP 0.1.0  •  13 Rust LSPs  •  {} tokens  •  --stdio",
-                                tok_count
-                            ))
-                            .size(11.0)
-                            .color(Color32::from_rgb(138, 132, 128)),
+                            RichText::new("FerriLSP 0.1.0  •  13 Rust LSPs  •  --stdio")
+                                .size(11.0)
+                                .color(Color32::from_rgb(138, 132, 128)),
                         );
                     });
                 });
@@ -1437,6 +1392,35 @@ impl LspStudioApp {
     }
 
     fn render_playground(&mut self, ui: &mut egui::Ui) {
+        let (parse_us, sym_count, diag_count, err_count) =
+            if let Some(doc) = self.server.documents.get(DEMO_URI) {
+                let errs = doc
+                    .analysis
+                    .diagnostics
+                    .iter()
+                    .filter(|d| d.severity == Some(DiagnosticSeverity::Error as u32))
+                    .count();
+                (
+                    doc.analysis.parse_time_us,
+                    doc.analysis.symbols.len(),
+                    doc.analysis.diagnostics.len(),
+                    errs,
+                )
+            } else {
+                (0, 0, 0, 0)
+            };
+        render_lsp_stats_bar(
+            ui,
+            self.lang,
+            "TypeScript LSP",
+            "ts-lsp-rust",
+            parse_us,
+            sym_count,
+            diag_count,
+            err_count,
+        );
+        ui.add_space(10.0);
+
         ui.columns(2, |cols| {
             // LEFT COLUMN: Interactive TypeScript Editor
             let left = &mut cols[0];
@@ -1766,6 +1750,35 @@ impl LspStudioApp {
     }
 
     fn render_yaml_playground(&mut self, ui: &mut egui::Ui) {
+        let (parse_us, sym_count, diag_count, err_count) =
+            if let Some(doc) = self.yaml_server.documents.get(DEMO_YAML_URI) {
+                let errs = doc
+                    .analysis
+                    .diagnostics
+                    .iter()
+                    .filter(|d| d.severity == Some(DiagnosticSeverity::Error as u32))
+                    .count();
+                (
+                    doc.analysis.parse_time_us,
+                    doc.analysis.symbols.len(),
+                    doc.analysis.diagnostics.len(),
+                    errs,
+                )
+            } else {
+                (0, 0, 0, 0)
+            };
+        render_lsp_stats_bar(
+            ui,
+            self.lang,
+            "YAML LSP",
+            "yaml-lsp-rust",
+            parse_us,
+            sym_count,
+            diag_count,
+            err_count,
+        );
+        ui.add_space(10.0);
+
         ui.columns(2, |cols| {
             // LEFT: YAML live editor
             card_frame().show(&mut cols[0], |ui| {
@@ -2048,6 +2061,23 @@ impl LspStudioApp {
 
         let (label, bin_name, lang_id, file_name) = langs[idx];
 
+        let err_count = self.suite_analyses[idx]
+            .diagnostics
+            .iter()
+            .filter(|d| d.severity == Some(DiagnosticSeverity::Error as u32))
+            .count();
+        render_lsp_stats_bar(
+            ui,
+            self.lang,
+            label,
+            bin_name,
+            self.suite_analyses[idx].parse_time_us,
+            self.suite_analyses[idx].symbols.len(),
+            self.suite_analyses[idx].diagnostics.len(),
+            err_count,
+        );
+        ui.add_space(10.0);
+
         ui.columns(2, |cols| {
             card_frame().show(&mut cols[0], |ui| {
                 ui.horizontal(|ui| {
@@ -2057,13 +2087,6 @@ impl LspStudioApp {
                             .size(14.0)
                             .color(Color32::from_rgb(226, 232, 240)),
                     );
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.label(
-                            RichText::new(format!("{} µs", self.suite_analyses[idx].parse_time_us))
-                                .size(12.0)
-                                .color(Color32::from_rgb(52, 211, 153)),
-                        );
-                    });
                 });
                 ui.add_space(6.0);
                 ui.separator();
@@ -2443,6 +2466,65 @@ fn badge(ui: &mut egui::Ui, text: &str, bg: Color32, fg: Color32) {
         .inner_margin(Margin::symmetric(7, 2))
         .show(ui, |ui| {
             ui.label(RichText::new(text).size(11.0).strong().color(fg));
+        });
+}
+
+fn render_lsp_stats_bar(
+    ui: &mut egui::Ui,
+    lang: Lang,
+    title: &str,
+    bin_name: &str,
+    parse_us: u64,
+    sym_count: usize,
+    diag_count: usize,
+    err_count: usize,
+) {
+    Frame::NONE
+        .fill(Color32::from_rgb(26, 26, 26))
+        .corner_radius(8.0)
+        .inner_margin(Margin::symmetric(14, 9))
+        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(46, 46, 46)))
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(
+                    RichText::new(title)
+                        .strong()
+                        .size(15.0)
+                        .color(Color32::from_rgb(245, 240, 236)),
+                );
+                ui.label(
+                    RichText::new(format!("({})", bin_name))
+                        .monospace()
+                        .size(11.5)
+                        .color(Color32::from_rgb(138, 132, 128)),
+                );
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    metric_pill(
+                        ui,
+                        lang.metric_diagnostics(),
+                        &format!("{}", diag_count),
+                        if err_count > 0 {
+                            Color32::from_rgb(248, 113, 113)
+                        } else if diag_count > 0 {
+                            Color32::from_rgb(251, 191, 36)
+                        } else {
+                            Color32::from_rgb(82, 214, 146)
+                        },
+                    );
+                    metric_pill(
+                        ui,
+                        lang.metric_symbols(),
+                        &format!("{}", sym_count),
+                        Color32::from_rgb(232, 132, 82),
+                    );
+                    metric_pill(
+                        ui,
+                        lang.metric_analysis(),
+                        &format!("{} µs", parse_us),
+                        Color32::from_rgb(82, 214, 146),
+                    );
+                });
+            });
         });
 }
 
