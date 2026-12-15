@@ -1,0 +1,86 @@
+[package]
+name = "ferrilsp"
+version = "0.1.0"
+edition = "2021"
+default-run = "ferrilsp"
+description = "FerriLSP — Memory-safe Rust LSP Suite (13 standalone LSP servers + FerriLSP Desktop Studio)"
+
+[lib]
+name = "lsp_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ferrilsp"
+path = "src/main.rs"
+
+[[bin]]
+name = "ts-lsp-rust"
+path = "src/bin/ts-lsp-rust.rs"
+
+[[bin]]
+name = "yaml-lsp-rust"
+path = "src/bin/yaml-lsp-rust.rs"
+
+[[bin]]
+name = "tailwind-lsp-rust"
+path = "src/bin/tailwind-lsp-rust.rs"
+
+[[bin]]
+name = "sql-lsp-rust"
+path = "src/bin/sql-lsp-rust.rs"
+
+[[bin]]
+name = "bash-lsp-rust"
+path = "src/bin/bash-lsp-rust.rs"
+
+[[bin]]
+name = "html-lsp-rust"
+path = "src/bin/html-lsp-rust.rs"
+
+[[bin]]
+name = "css-lsp-rust"
+path = "src/bin/css-lsp-rust.rs"
+
+[[bin]]
+name = "json-lsp-rust"
+path = "src/bin/json-lsp-rust.rs"
+
+[[bin]]
+name = "eslint-lsp-rust"
+path = "src/bin/eslint-lsp-rust.rs"
+
+[[bin]]
+name = "dockerfile-lsp-rust"
+path = "src/bin/dockerfile-lsp-rust.rs"
+
+[[bin]]
+name = "markdown-lsp-rust"
+path = "src/bin/markdown-lsp-rust.rs"
+
+[[bin]]
+name = "xml-lsp-rust"
+path = "src/bin/xml-lsp-rust.rs"
+
+[[bin]]
+name = "laravel-lsp-rust"
+path = "src/bin/laravel-lsp-rust.rs"
+
+[dependencies]
+eframe = "0.38"
+egui = "0.38"
+animateicons = { version = "0.1.2", features = ["egui"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+image = { version = "0.25", default-features = false, features = ["png"] }
+thiserror = "2.0"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+debug = false
+strip = true
+panic = "abort"

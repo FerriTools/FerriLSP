@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "values": [
+    {
+      "name": "original version",
+      "group": "metadata",
+      "value": "6.1.0",
+      "source": "package.json:3"
+    },
+    {
+      "name": "default cli log level",
+      "group": "cli",
+      "value": 2,
+      "source": "src/cli.ts:21"
+    },
+    {
+      "name": "fallback log level",
+      "group": "cli",
+      "value": 3,
+      "source": "src/cli.ts:11"
+    },
+    {
+      "name": "diagnostics publish debounce",
+      "group": "diagnostics",
+      "value": 50,
+      "unit": "ms",
+      "source": "src/diagnosticsManager.ts:20"
+    },
+    {
+      "name": "unused variable diagnostic code",
+      "group": "diagnostics",
+      "value": 6133,
+      "source": "src/utils/errorCodes.ts:6"
+    },
+    {
+      "name": "unreachable code diagnostic code",
+      "group": "diagnostics",
+      "value": 7027,
+      "source": "src/utils/errorCodes.ts:9"
+    },
+    {
+      "name": "await outside async diagnostic code",
+      "group": "diagnostics",
+      "value": 1308,
+      "source": "src/utils/errorCodes.ts:16"
+    },
+    {
+      "name": "text document sync kind",
+      "group": "capabilities",
+      "value": 2,
+      "unit": "Incremental",
+      "source": "src/lsp-server.ts:311"
+    },
+    {
+      "name": "completion trigger characters",
+      "group": "capabilities",
+      "value": ".,\",',/,@,<",
+      "source": "src/lsp-server.ts:313"
+    },
+    {
+      "name": "signature help trigger characters",
+      "group": "capabilities",
+      "value": "(,,,<",
+      "source": "src/lsp-server.ts:368"
+    },
+    {
+      "name": "signature help retrigger characters",
+      "group": "capabilities",
+      "value": ")",
+      "source": "src/lsp-server.ts:369"
+    },
+    {
+      "name": "semantic token types count",
+      "group": "semantic_tokens",
+      "value": 12,
+      "source": "src/lsp-server.ts:382"
+    },
+    {
+      "name": "semantic token modifiers count",
+      "group": "semantic_tokens",
+      "value": 6,
+      "source": "src/lsp-server.ts:397"
+    },
+    {
+      "name": "semantic token type bit offset",
+      "group": "semantic_tokens",
+      "value": 8,
+      "unit": "bits",
+      "source": "src/features/semantic-tokens.ts:5"
+    },
+    {
+      "name": "semantic token modifier mask",
+      "group": "semantic_tokens",
+      "value": 255,
+      "source": "src/features/semantic-tokens.ts:6"
+    },
+    {
+      "name": "supported language ids",
+      "group": "configuration",
+      "value": "typescript,typescriptreact,javascript,javascriptreact",
+      "source": "src/configuration/languageIds.ts:19"
+    },
+    {
+      "name": "supported file schemes",
+      "group": "configuration",
+      "value": "file,untitled,buffer,zipfile",
+      "source": "src/configuration/fileSchemes.ts:27"
+    },
+    {
+      "name": "disabled file schemes",
+      "group": "configuration",
+      "value": "git,vsls,github,azurerepos",
+      "source": "src/configuration/fileSchemes.ts:40"
+    },
+    {
+      "name": "willRename file glob",
+      "group": "workspace",
+      "value": "**/*.{ts,js,jsx,tsx,mjs,mts,cjs,cts}",
+      "source": "src/lsp-server.ts:411"
+    },
+    {
+      "name": "linked editing range provider",
+      "group": "capabilities",
+      "value": false,
+      "source": "src/lsp-server.ts:362"
+    },
+    {
+      "name": "screenshot frame count",
+      "group": "desktop_ui",
+      "value": 120,
+      "unit": "frames",
+      "estimated": true
+    }
+  ]
+}

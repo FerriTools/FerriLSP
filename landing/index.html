@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>FerriLSP — 13 Servidores LSP en Rust Seguro + Laboratorio de Escritorio</title>
+    <meta
+      name="description"
+      content="FerriLSP: 13 servidores Language Server Protocol independientes en 100% Safe Rust (~480 KB, ~40 µs) + aplicación de escritorio interactiva."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="FerriLSP Home">
+          <svg class="brand-icon" viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+            <polygon
+              points="32,4 56,18 56,46 32,60 8,46 8,18"
+              fill="#C44C1C"
+              stroke="#F4824A"
+              stroke-width="3"
+            />
+            <path
+              d="M24 23 L15 32 L24 41 M40 23 L49 32 L40 41 M35 20 L29 44"
+              fill="none"
+              stroke="#FAF0E8"
+              stroke-width="4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="brand-name">FerriLSP</span>
+          <span class="brand-ver">0.1.0</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Principal">
+          <a href="#servers" data-i18n="nav_servers">Servidores LSP</a>
+          <a href="#studio" data-i18n="nav_studio">FerriLSP Studio</a>
+          <a href="#architecture" data-i18n="nav_arch">Arquitectura</a>
+          <a href="#quickstart" data-i18n="nav_start">Instalación</a>
+        </nav>
+
+        <div class="lang-switch" role="group" aria-label="Idioma">
+          <button type="button" class="lang-btn is-active" data-lang="es">ES</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ca">CA</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow" data-i18n="hero_eyebrow">100% SAFE RUST • LSP 3.18 • --STDIO</p>
+            <h1 data-i18n="hero_title">
+              13 servidores LSP en Rust ultraligeros y un laboratorio visual en tu escritorio.
+            </h1>
+            <p class="lead" data-i18n="hero_lead">
+              Olvídate de procesos pesados en Node.js, JVM o Python. Cada lenguaje tiene su propio
+              ejecutable nativo de ~480 KB que analiza código en microsegundos, listo para Openidea,
+              Neovim, Helix, Zed y VS Code.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#servers" data-i18n="hero_cta_primary">
+                Explorar los 13 LSP
+              </a>
+              <a class="btn btn-secondary" href="#quickstart" data-i18n="hero_cta_secondary">
+                Compilar ahora
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-metrics" aria-label="Métricas clave">
+            <article class="metric-card featured">
+              <span class="metric-value">13</span>
+              <span class="metric-label" data-i18n="m_servers">Servidores LSP independientes</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-value">~480 KB</span>
+              <span class="metric-label" data-i18n="m_size">Tamaño medio por binario</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-value">~40 µs</span>
+              <span class="metric-label" data-i18n="m_speed">Latencia de análisis en release</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-value">0 unsafe</span>
+              <span class="metric-label" data-i18n="m_safe">#![forbid(unsafe_code)]</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="servers" class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 data-i18n="servers_title">Suite completa de servidores LSP</h2>
+              <p class="muted" data-i18n="servers_sub">
+                Cada servidor es un ejecutable independiente sin interfaz gráfica. Haz clic en
+                «Copiar» para pegarlo directamente en Openidea o tu editor favorito.
+              </p>
+            </div>
+            <label class="search-box">
+              <span class="sr-only" data-i18n="search_label">Filtrar servidores</span>
+              <input
+                id="lsp-filter"
+                type="search"
+                placeholder="Buscar lenguaje o binario..."
+                data-i18n-placeholder="search_placeholder"
+              />
+            </label>
+          </div>
+
+          <div id="lsp-grid" class="card-grid" aria-live="polite"></div>
+
+          <div class="external-callout">
+            <div>
+              <strong data-i18n="phoxite_title">¿Buscas PHP, Symfony, WordPress o Twig?</strong>
+              <p class="muted" data-i18n="phoxite_desc">
+                FerriLSP enlaza directamente con Phoxite, un motor LSP de PHP ya escrito en Rust.
+              </p>
+            </div>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/samehelhawary/phoxite"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              github.com/samehelhawary/phoxite ↗
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section id="studio" class="section section-alt">
+        <div class="container">
+          <h2 data-i18n="studio_title">FerriLSP Desktop Studio</h2>
+          <p class="muted section-lead" data-i18n="studio_sub">
+            Una aplicación nativa en Rust con barra lateral terracota, iconos vectoriales animados
+            (AnimateIcons) y ventana sin bordes para probar cada LSP en vivo.
+          </p>
+
+          <div class="feature-grid">
+            <article class="feature-card">
+              <h3 data-i18n="f1_t">Un espacio propio por lenguaje</h3>
+              <p data-i18n="f1_d">
+                Edita código de ejemplo con resaltado de sintaxis propio para cada lenguaje y observa
+                diagnósticos, símbolos y Hover en microsegundos.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3 data-i18n="f2_t">Monitor JSON-RPC 2.0 en vivo</h3>
+              <p data-i18n="f2_d">
+                Inspecciona cada paquete Content-Length real intercambiado entre el editor y el
+                servidor Rust para entender cómo funciona LSP por dentro.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3 data-i18n="f3_t">Multidioma y configurable</h3>
+              <p data-i18n="f3_d">
+                Cambia entre Castellano, Inglés y Catalán, ajusta la escala de fuente (90%–150%) e
+                instala el icono en Wayland con un solo clic.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="architecture" class="section">
+        <div class="container">
+          <h2 data-i18n="arch_title">5 capas limpias para clonar cualquier lenguaje</h2>
+          <p class="muted section-lead" data-i18n="arch_sub">
+            Los 13 binarios comparten exactamente el mismo núcleo JSON-RPC 2.0 y almacén incremental;
+            para soportar un lenguaje nuevo solo se escribe su motor de análisis.
+          </p>
+
+          <ol class="pillar-list">
+            <li>
+              <span class="pillar-num">01</span>
+              <div>
+                <h3 data-i18n="p1_t">Transporte JSON-RPC 2.0 (--stdio)</h3>
+                <p data-i18n="p1_d">
+                  Framing Content-Length sobre stdin/stdout reutilizado al 100% por todos los servidores.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="pillar-num">02</span>
+              <div>
+                <h3 data-i18n="p2_t">Handshake y Capacidades (initialize)</h3>
+                <p data-i18n="p2_d">
+                  Negociación estándar LSP 3.18 de Hover, Definiciones, Autocompletado, Diagnósticos y Quick-Fix.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="pillar-num">03</span>
+              <div>
+                <h3 data-i18n="p3_t">Almacén Incremental UTF-16</h3>
+                <p data-i18n="p3_d">
+                  Sincroniza cambios incrementales (didOpen, didChange, didClose) con traducción exacta a bytes Rust.
+                </p>
+              </div>
+            </li>
+            <li class="is-highlight">
+              <span class="pillar-num">04</span>
+              <div>
+                <h3 data-i18n="p4_t">Motor del Lenguaje (única pieza que cambia)</h3>
+                <p data-i18n="p4_d">
+                  Implementa el trait LanguageEngine: lexer, parser, tabla de símbolos, diagnósticos y formateador.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="pillar-num">05</span>
+              <div>
+                <h3 data-i18n="p5_t">Compilación LTO + Strip</h3>
+                <p data-i18n="p5_d">
+                  Cada servidor se enlaza sin código GUI, generando ejecutables nativos de menos de 600 KB.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="quickstart" class="section section-alt">
+        <div class="container">
+          <h2 data-i18n="qs_title">Compilar y conectar con Openidea</h2>
+          <div class="code-grid">
+            <div class="code-card">
+              <h3 data-i18n="qs_build">1. Compilar todos los binarios optimizados</h3>
+              <pre><code>cargo build --release --bins
+cargo test</code></pre>
+            </div>
+            <div class="code-card">
+              <h3 data-i18n="qs_openidea">2. Añadir cualquier servidor en Openidea</h3>
+              <pre><code>Nombre:   ts-lsp-rust
+Lenguaje: typescript
+Command:  /ruta/target/release/ts-lsp-rust --stdio</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>FerriLSP v0.1.0 • MIT OR Apache-2.0</span>
+        <span class="muted" data-i18n="footer_note">100% Safe Rust • 13 Servidores LSP + Desktop Studio</span>
+      </div>
+    </footer>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
