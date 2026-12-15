@@ -482,9 +482,9 @@ impl eframe::App for LspStudioApp {
                 (0, 0, 0, 0, 0)
             };
 
-        // Top bar (custom borderless title bar: drag to move, double-click to maximize/restore, animated window controls)
+        // Top bar (custom borderless title bar: background drag/double-click sits UNDERNEATH all buttons)
         let is_maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
-        let top_resp = egui::Panel::top("top_header")
+        egui::Panel::top("top_header")
             .frame(
                 Frame::NONE
                     .fill(Color32::from_rgb(24, 24, 24))
@@ -492,6 +492,19 @@ impl eframe::App for LspStudioApp {
                     .stroke(Stroke::new(1.0_f32, Color32::from_rgb(44, 44, 44))),
             )
             .show(ui, |ui| {
+                // Register drag & double-click BEFORE rendering buttons so buttons always receive clicks first
+                let drag_rect = ui.max_rect();
+                let title_bar_sense = ui.interact(
+                    drag_rect,
+                    ui.scope_id().with("title_bar_drag"),
+                    egui::Sense::click_and_drag(),
+                );
+                if title_bar_sense.double_clicked() {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!is_maximized));
+                } else if title_bar_sense.drag_started_by(egui::PointerButton::Primary) {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
+                }
+
                 ui.horizontal(|ui| {
                     paint_brand_mark(ui, 22.0);
                     ui.add_space(4.0);
@@ -683,15 +696,7 @@ impl eframe::App for LspStudioApp {
                         );
                     });
                 });
-            })
-            .response;
-
-        let title_bar_sense = top_resp.interact(egui::Sense::click_and_drag());
-        if title_bar_sense.double_clicked() {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!is_maximized));
-        } else if title_bar_sense.drag_started_by(egui::PointerButton::Primary) {
-            ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
-        }
+            });
 
         // Left sidebar: Warm Rust Terracotta (matching FerriSlicer reference)
         egui::Panel::left("lsp_sidebar")
