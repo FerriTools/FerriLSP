@@ -66,7 +66,7 @@ name = "laravel-lsp-rust"
 path = "src/bin/laravel-lsp-rust.rs"
 
 [dependencies]
-eframe = "0.38"
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "links", "system_fonts", "wayland", "x11"] }
 egui = "0.38"
 animateicons = { version = "0.1.2", features = ["egui"] }
 serde = { version = "1.0", features = ["derive"] }
