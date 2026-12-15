@@ -175,7 +175,7 @@ jobs:
           cp staged/packaging/ferrilsp.png /home/builder/pkg/src/
           sed "s/^pkgver=.*/pkgver=${VERSION}/" staged/packaging/arch/PKGBUILD > /home/builder/pkg/PKGBUILD
           chown -R builder:builder /home/builder
-          su builder -c "cd /home/builder/pkg && makepkg -f --noextract --skipinteg"
+          su builder -c "cd /home/builder/pkg && makepkg -f -d --noextract --skipinteg"
           mkdir -p arch-out
           cp /home/builder/pkg/*.pkg.tar.zst arch-out/
           cp /home/builder/pkg/PKGBUILD arch-out/
