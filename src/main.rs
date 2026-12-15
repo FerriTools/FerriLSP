@@ -3,6 +3,7 @@
 mod brand_icon;
 mod highlight;
 mod i18n;
+mod markdown_view;
 mod ui;
 
 use std::path::PathBuf;

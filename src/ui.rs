@@ -2224,12 +2224,7 @@ impl LspStudioApp {
                 ui.add_space(10.0);
                 ui.separator();
                 ui.add_space(10.0);
-                ui.label(
-                    RichText::new(PHOXITE_README)
-                        .monospace()
-                        .size(12.0)
-                        .color(Color32::from_rgb(226, 232, 240)),
-                );
+                crate::markdown_view::render_markdown(ui, PHOXITE_README);
             });
         });
     }
