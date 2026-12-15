@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=FerriLSP
+Comment=13 Standalone Rust Language Servers + Interactive Desktop Studio
+Exec=ferrilsp
+Icon=ferrilsp
+Terminal=false
+Categories=Development;IDE;
+StartupWMClass=ferrilsp

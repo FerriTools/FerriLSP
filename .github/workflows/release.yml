@@ -1,0 +1,307 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version without leading v (e.g. 0.1.0)'
+        required: true
+        default: '0.1.0'
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-linux:
+    name: Linux (tar.gz, AppImage, DEB, RPM)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "version=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Linux build & packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            pkg-config \
+            libxkbcommon-dev \
+            libwayland-dev \
+            libgtk-3-dev \
+            libasound2-dev \
+            libx11-dev \
+            libxi-dev \
+            libgl1-mesa-dev \
+            rpm \
+            dpkg-dev \
+            file
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build all release binaries
+        run: cargo build --release --bins
+
+      - name: Stage Linux binaries
+        run: |
+          mkdir -p dist/bin out
+          for b in ferrilsp ts-lsp-rust yaml-lsp-rust tailwind-lsp-rust sql-lsp-rust \
+                   bash-lsp-rust html-lsp-rust css-lsp-rust json-lsp-rust eslint-lsp-rust \
+                   dockerfile-lsp-rust markdown-lsp-rust xml-lsp-rust laravel-lsp-rust; do
+            install -m 755 "target/release/$b" "dist/bin/$b"
+          done
+
+      - name: Package Linux tar.gz archive
+        run: |
+          VERSION="${{ steps.ver.outputs.version }}"
+          tar -czf "out/ferrilsp-${VERSION}-linux-x86_64.tar.gz" -C dist/bin .
+
+      - name: Package Linux DEB
+        run: |
+          VERSION="${{ steps.ver.outputs.version }}"
+          DEB_DIR="deb_pkg"
+          mkdir -p "$DEB_DIR/DEBIAN" \
+                   "$DEB_DIR/usr/bin" \
+                   "$DEB_DIR/usr/share/applications" \
+                   "$DEB_DIR/usr/share/icons/hicolor/256x256/apps"
+          install -m 755 dist/bin/* "$DEB_DIR/usr/bin/"
+          install -m 644 packaging/ferrilsp.desktop "$DEB_DIR/usr/share/applications/ferrilsp.desktop"
+          install -m 644 packaging/ferrilsp.png "$DEB_DIR/usr/share/icons/hicolor/256x256/apps/ferrilsp.png"
+          cat > "$DEB_DIR/DEBIAN/control" <<EOF
+          Package: ferrilsp
+          Version: ${VERSION}
+          Section: devel
+          Priority: optional
+          Architecture: amd64
+          Maintainer: FerriLSP Contributors
+          Description: 13 Standalone Rust Language Servers + FerriLSP Desktop Studio
+          EOF
+          dpkg-deb --build "$DEB_DIR" "out/ferrilsp_${VERSION}_amd64.deb"
+
+      - name: Package Linux RPM
+        run: |
+          VERSION="${{ steps.ver.outputs.version }}"
+          mkdir -p ~/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+          cp -r dist/bin ~/rpmbuild/SOURCES/bin
+          cp packaging/ferrilsp.desktop ~/rpmbuild/SOURCES/
+          cp packaging/ferrilsp.png ~/rpmbuild/SOURCES/
+          cp packaging/ferrilsp.spec ~/rpmbuild/SPECS/
+          rpmbuild -bb --define "version ${VERSION}" ~/rpmbuild/SPECS/ferrilsp.spec
+          cp ~/rpmbuild/RPMS/x86_64/*.rpm out/
+
+      - name: Package Linux AppImage
+        run: |
+          VERSION="${{ steps.ver.outputs.version }}"
+          APPDIR="FerriLSP.AppDir"
+          mkdir -p "$APPDIR/usr/bin" \
+                   "$APPDIR/usr/share/applications" \
+                   "$APPDIR/usr/share/icons/hicolor/256x256/apps"
+          install -m 755 dist/bin/* "$APPDIR/usr/bin/"
+          install -m 644 packaging/ferrilsp.desktop "$APPDIR/ferrilsp.desktop"
+          install -m 644 packaging/ferrilsp.desktop "$APPDIR/usr/share/applications/ferrilsp.desktop"
+          install -m 644 packaging/ferrilsp.png "$APPDIR/ferrilsp.png"
+          install -m 644 packaging/ferrilsp.png "$APPDIR/usr/share/icons/hicolor/256x256/apps/ferrilsp.png"
+          cat > "$APPDIR/AppRun" <<'EOF'
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "$0")")"
+          export PATH="$HERE/usr/bin:$PATH"
+          exec "$HERE/usr/bin/ferrilsp" "$@"
+          EOF
+          chmod +x "$APPDIR/AppRun"
+          curl -fsSL -o appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+          chmod +x appimagetool
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run "$APPDIR" "out/FerriLSP-${VERSION}-x86_64.AppImage"
+
+      - name: Upload Linux release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: out/*
+
+      - name: Upload staged binaries for Arch packaging
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-staged-bin
+          path: |
+            dist/bin/*
+            packaging/ferrilsp.desktop
+            packaging/ferrilsp.png
+            packaging/arch/PKGBUILD
+
+  package-arch:
+    name: Arch Linux (.pkg.tar.zst)
+    needs: build-linux
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Resolve version
+        id: ver
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "version=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download staged Linux binaries
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-staged-bin
+          path: staged
+
+      - name: Build Arch Linux package
+        run: |
+          VERSION="${{ steps.ver.outputs.version }}"
+          pacman -Syu --noconfirm base-devel zstd
+          useradd -m builder
+          mkdir -p /home/builder/pkg/src/bin /home/builder/out
+          cp staged/dist/bin/* /home/builder/pkg/src/bin/
+          chmod +x /home/builder/pkg/src/bin/*
+          cp staged/packaging/ferrilsp.desktop /home/builder/pkg/src/
+          cp staged/packaging/ferrilsp.png /home/builder/pkg/src/
+          sed "s/^pkgver=.*/pkgver=${VERSION}/" staged/packaging/arch/PKGBUILD > /home/builder/pkg/PKGBUILD
+          chown -R builder:builder /home/builder
+          su builder -c "cd /home/builder/pkg && makepkg -f --noextract --skipinteg"
+          mkdir -p arch-out
+          cp /home/builder/pkg/*.pkg.tar.zst arch-out/
+          cp /home/builder/pkg/PKGBUILD arch-out/
+
+      - name: Upload Arch Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-arch
+          path: arch-out/*
+
+  build-macos:
+    name: macOS (${{ matrix.arch }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            arch: arm64
+          - target: x86_64-apple-darwin
+            arch: x86_64
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "version=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: macos-${{ matrix.arch }}
+
+      - name: Build all release binaries
+        run: cargo build --release --bins --target ${{ matrix.target }}
+
+      - name: Package macOS tar.gz
+        run: |
+          VERSION="${{ steps.ver.outputs.version }}"
+          mkdir -p dist out
+          for b in ferrilsp ts-lsp-rust yaml-lsp-rust tailwind-lsp-rust sql-lsp-rust \
+                   bash-lsp-rust html-lsp-rust css-lsp-rust json-lsp-rust eslint-lsp-rust \
+                   dockerfile-lsp-rust markdown-lsp-rust xml-lsp-rust laravel-lsp-rust; do
+            install -m 755 "target/${{ matrix.target }}/release/$b" "dist/$b"
+          done
+          tar -czf "out/ferrilsp-${VERSION}-macos-${{ matrix.arch }}.tar.gz" -C dist .
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-macos-${{ matrix.arch }}
+          path: out/*
+
+  build-windows:
+    name: Windows (x86_64 .zip)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            "version=${{ inputs.version }}" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          } else {
+            $v = "${{ github.ref_name }}".TrimStart("v")
+            "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          }
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build all release binaries
+        run: cargo build --release --bins
+
+      - name: Package Windows zip
+        shell: pwsh
+        run: |
+          $version = "${{ steps.ver.outputs.version }}"
+          New-Item -ItemType Directory -Force -Path dist, out | Out-Null
+          $bins = @(
+            "ferrilsp", "ts-lsp-rust", "yaml-lsp-rust", "tailwind-lsp-rust", "sql-lsp-rust",
+            "bash-lsp-rust", "html-lsp-rust", "css-lsp-rust", "json-lsp-rust", "eslint-lsp-rust",
+            "dockerfile-lsp-rust", "markdown-lsp-rust", "xml-lsp-rust", "laravel-lsp-rust"
+          )
+          foreach ($b in $bins) {
+            Copy-Item "target/release/$b.exe" "dist/$b.exe"
+          }
+          Compress-Archive -Path "dist/*" -DestinationPath "out/ferrilsp-$version-windows-x86_64.zip"
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: out/*
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-linux, package-arch, build-macos, build-windows]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd release-files
+          sha256sum * > SHA256SUMS.txt
+          ls -la
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-files/*

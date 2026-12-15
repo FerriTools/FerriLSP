@@ -1,0 +1,22 @@
+# Maintainer: FerriLSP Contributors
+pkgname=ferrilsp
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="13 Standalone Rust Language Servers (LSP 3.18) + FerriLSP Desktop Studio"
+arch=('x86_64')
+url="https://github.com/vguardiola/ferrilsp"
+license=('MIT' 'Apache-2.0')
+depends=('gcc-libs' 'glibc' 'libxkbcommon' 'wayland' 'mesa')
+
+package() {
+  install -dm755 "$pkgdir/usr/bin"
+  install -dm755 "$pkgdir/usr/share/applications"
+  install -dm755 "$pkgdir/usr/share/icons/hicolor/256x256/apps"
+
+  for bin in "$srcdir/bin/"*; do
+    install -Dm755 "$bin" "$pkgdir/usr/bin/$(basename "$bin")"
+  done
+
+  install -Dm644 "$srcdir/ferrilsp.desktop" "$pkgdir/usr/share/applications/ferrilsp.desktop"
+  install -Dm644 "$srcdir/ferrilsp.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/ferrilsp.png"
+}
