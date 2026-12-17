@@ -32,10 +32,6 @@ impl Lang {
         )
     }
 
-    pub fn servers_badge(self) -> &'static str {
-        self.tr("13 Servidores LSP", "13 LSP Servers", "13 Servidors LSP")
-    }
-
     pub fn metric_analysis(self) -> &'static str {
         self.tr("Análisis", "Analysis", "Anàlisi")
     }
@@ -54,10 +50,6 @@ impl Lang {
 
     pub fn sidebar_external(self) -> &'static str {
         self.tr("EXTERNO EN RUST", "EXTERNAL IN RUST", "EXTERN EN RUST")
-    }
-
-    pub fn sidebar_tools(self) -> &'static str {
-        self.tr("HERRAMIENTAS Y GUÍA", "TOOLS & GUIDE", "EINES I GUIA")
     }
 
     pub fn tab_wire_monitor(self, count: usize) -> String {

@@ -1771,11 +1771,14 @@ impl LspStudioApp {
                                         .size(11.0)
                                         .color(Color32::from_rgb(100, 116, 139)),
                                 );
-                                ui.label(
-                                    RichText::new(detail)
-                                        .monospace()
-                                        .size(11.5)
-                                        .color(Color32::from_rgb(148, 163, 184)),
+                                ui.add(
+                                    egui::Label::new(
+                                        RichText::new(detail)
+                                            .monospace()
+                                            .size(11.5)
+                                            .color(Color32::from_rgb(148, 163, 184)),
+                                    )
+                                    .truncate(),
                                 );
                             });
                         }
@@ -1812,11 +1815,14 @@ impl LspStudioApp {
                                         );
                                     });
                                     ui.add_space(4.0);
-                                    ui.label(
-                                        RichText::new(&self.hover_preview)
-                                            .monospace()
-                                            .size(12.0)
-                                            .color(Color32::from_rgb(226, 232, 240)),
+                                    ui.add(
+                                        egui::Label::new(
+                                            RichText::new(&self.hover_preview)
+                                                .monospace()
+                                                .size(12.0)
+                                                .color(Color32::from_rgb(226, 232, 240)),
+                                        )
+                                        .wrap(),
                                     );
                                 });
                         }
@@ -1852,10 +1858,13 @@ impl LspStudioApp {
                                         .monospace()
                                         .color(Color32::from_rgb(52, 211, 153)),
                                 );
-                                ui.label(
-                                    RichText::new(detail)
-                                        .size(11.5)
-                                        .color(Color32::from_rgb(148, 163, 184)),
+                                ui.add(
+                                    egui::Label::new(
+                                        RichText::new(detail)
+                                            .size(11.5)
+                                            .color(Color32::from_rgb(148, 163, 184)),
+                                    )
+                                    .truncate(),
                                 );
                             });
                         }
@@ -1881,6 +1890,26 @@ impl LspStudioApp {
                                 });
                             }
                         }
+                    });
+
+                    ui.add_space(10.0);
+
+                    // 4. Openidea Configuration Card for TypeScript LSP
+                    card_frame().show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        ui.label(
+                            RichText::new(self.lang.openidea_config_title())
+                                .strong()
+                                .size(13.5)
+                                .color(Color32::from_rgb(134, 239, 172)),
+                        );
+                        ui.add_space(4.0);
+                        ui.label(
+                            RichText::new(self.lang.openidea_fields("ts-lsp-rust", "typescript"))
+                                .monospace()
+                                .size(11.5)
+                                .color(Color32::from_rgb(203, 213, 225)),
+                        );
                     });
                 });
         });
@@ -2112,11 +2141,14 @@ impl LspStudioApp {
                                 {
                                     hover_pos = Some(*pos);
                                 }
-                                ui.label(
-                                    RichText::new(preview)
-                                        .monospace()
-                                        .size(11.5)
-                                        .color(Color32::from_rgb(148, 163, 184)),
+                                ui.add(
+                                    egui::Label::new(
+                                        RichText::new(preview)
+                                            .monospace()
+                                            .size(11.5)
+                                            .color(Color32::from_rgb(148, 163, 184)),
+                                    )
+                                    .truncate(),
                                 );
                             });
                         }
@@ -2331,10 +2363,13 @@ impl LspStudioApp {
                                         .strong()
                                         .color(Color32::from_rgb(226, 232, 240)),
                                 );
-                                ui.label(
-                                    RichText::new(&sym.detail)
-                                        .size(11.5)
-                                        .color(Color32::from_rgb(148, 163, 184)),
+                                ui.add(
+                                    egui::Label::new(
+                                        RichText::new(&sym.detail)
+                                            .size(11.5)
+                                            .color(Color32::from_rgb(148, 163, 184)),
+                                    )
+                                    .truncate(),
                                 );
                             });
                         }
