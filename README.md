@@ -26,7 +26,7 @@ Every language server compiles into its own tiny, standalone `--stdio` executabl
 | `xml-lsp-rust` | `xml` | ~476 KB | Strict XML tag stack, mismatched/unclosed tags (`XML001`/`XML002`), single-root check (`XML003`), duplicate attributes (`XML005`) |
 | `laravel-lsp-rust` | `blade`, `php` | ~473 KB | Laravel `Route::*` & Blade directives (`@section`, `@if`, `@foreach`), unescaped `{!! !!}` XSS warning (`LRV002`), `env()` warning (`LRV003`) |
 
-> **PHP & PHP Frameworks:** For full PHP / Symfony / WordPress / Laravel / Twig intelligence already written in Rust, FerriLSP includes a direct reference to [Phoxite](https://github.com/samehelhawary/phoxite).
+> **External Rust LSP References:** For full PHP / Symfony / WordPress / Laravel / Twig intelligence already written in Rust, FerriLSP links to [Phoxite](https://github.com/samehelhawary/phoxite); for TOML v1.0.0, it links to [Taplo](https://github.com/tamasfe/taplo).
 
 ---
 

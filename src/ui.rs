@@ -143,6 +143,7 @@ enum ActiveTab {
     Xml,
     Laravel,
     PhoxiteRef,
+    TaploRef,
     WireMonitor,
     Blueprint,
 }
@@ -725,6 +726,15 @@ impl eframe::App for LspStudioApp {
                         "PHP",
                         Icon::LuServer,
                     );
+                    ui.add_space(2.0);
+                    sidebar_item(
+                        ui,
+                        &mut self.active_tab,
+                        ActiveTab::TaploRef,
+                        "TOML (Taplo)",
+                        "TOML",
+                        Icon::LuServer,
+                    );
 
                     ui.add_space(8.0);
                     sidebar_divider(ui);
@@ -819,7 +829,16 @@ impl eframe::App for LspStudioApp {
                 ActiveTab::Markdown => self.render_engine_space(ui, 8),
                 ActiveTab::Xml => self.render_engine_space(ui, 9),
                 ActiveTab::Laravel => self.render_engine_space(ui, 10),
-                ActiveTab::PhoxiteRef => self.render_phoxite_ref(ui),
+                ActiveTab::PhoxiteRef => self.render_external_readme(
+                    ui,
+                    "https://github.com/samehelhawary/phoxite",
+                    include_str!("phoxite_readme.md"),
+                ),
+                ActiveTab::TaploRef => self.render_external_readme(
+                    ui,
+                    "https://github.com/tamasfe/taplo",
+                    include_str!("taplo_readme.md"),
+                ),
                 ActiveTab::WireMonitor => self.render_wire_monitor(ui),
                 ActiveTab::Blueprint => self.render_blueprint(ui),
             });
@@ -987,6 +1006,7 @@ impl LspStudioApp {
                 (ActiveTab::Xml, Icon::LuCodeXml, "xml-lsp-rust", "app/target/release/xml-lsp-rust --stdio", "476 KB", "XML", true),
                 (ActiveTab::Laravel, Icon::LuFlame, "laravel-lsp-rust", "app/target/release/laravel-lsp-rust --stdio", "473 KB", "LRV", false),
                 (ActiveTab::PhoxiteRef, Icon::LuServer, "phoxite (GitHub)", "https://github.com/samehelhawary/phoxite", "Rust", "PHP", false),
+                (ActiveTab::TaploRef, Icon::LuServer, "taplo (GitHub)", "https://github.com/tamasfe/taplo", "Rust", "TOML", true),
             ];
 
             Frame::NONE
@@ -1411,6 +1431,7 @@ impl LspStudioApp {
                             ("XML", "eclipse-lemminx/lemminx", "https://github.com/eclipse-lemminx/lemminx"),
                             ("Laravel / Blade", "laravel/lsp", "https://github.com/laravel/lsp"),
                             ("PHP (Externo Rust)", "samehelhawary/phoxite", "https://github.com/samehelhawary/phoxite"),
+                            ("TOML (Externo Rust)", "tamasfe/taplo", "https://github.com/tamasfe/taplo"),
                         ];
 
                         ScrollArea::vertical()
@@ -2286,9 +2307,7 @@ impl LspStudioApp {
         });
     }
 
-    fn render_phoxite_ref(&self, ui: &mut egui::Ui) {
-        const PHOXITE_README: &str = include_str!("phoxite_readme.md");
-
+    fn render_external_readme(&self, ui: &mut egui::Ui, repo_url: &str, readme_md: &str) {
         ScrollArea::vertical().show(ui, |ui| {
             card_frame().show(ui, |ui| {
                 ui.horizontal(|ui| {
@@ -2299,17 +2318,17 @@ impl LspStudioApp {
                             .color(Color32::from_rgb(148, 163, 184)),
                     );
                     ui.hyperlink_to(
-                        RichText::new("https://github.com/samehelhawary/phoxite")
+                        RichText::new(repo_url)
                             .size(13.5)
                             .strong()
                             .color(Color32::from_rgb(56, 189, 248)),
-                        "https://github.com/samehelhawary/phoxite",
+                        repo_url,
                     );
                 });
                 ui.add_space(10.0);
                 ui.separator();
                 ui.add_space(10.0);
-                crate::markdown_view::render_markdown(ui, PHOXITE_README);
+                crate::markdown_view::render_markdown(ui, readme_md);
             });
         });
     }
@@ -2637,6 +2656,7 @@ fn tab_display_name(tab: ActiveTab, lang: Lang) -> &'static str {
         ActiveTab::Xml => "XML LSP",
         ActiveTab::Laravel => "Laravel / Blade LSP",
         ActiveTab::PhoxiteRef => "PHP (Phoxite)",
+        ActiveTab::TaploRef => "TOML (Taplo)",
         ActiveTab::WireMonitor => "JSON-RPC Monitor",
         ActiveTab::Blueprint => lang.tab_blueprint(),
     }
