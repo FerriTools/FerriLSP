@@ -152,6 +152,8 @@ enum ActiveTab {
 enum SettingsTab {
     General,
     About,
+    Licenses,
+    References,
 }
 
 pub struct LspStudioApp {
@@ -542,17 +544,8 @@ impl eframe::App for LspStudioApp {
                         });
 
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        // Animated window controls: Close, Maximize/Restore, Minimize
-                        if ui
-                            .add(
-                                AnimatedIcon::new(Icon::LuX)
-                                    .size(16.0)
-                                    .color(Color32::from_rgb(185, 180, 175))
-                                    .hover_color(Color32::from_rgb(248, 113, 113)),
-                            )
-                            .on_hover_cursor(CursorIcon::PointingHand)
-                            .clicked()
-                        {
+                        // Animated window controls: Close (red hover bg), Maximize/Restore, Minimize
+                        if animated_close_button(ui, "main_close_btn") {
                             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                         }
                         ui.add_space(6.0);
@@ -1120,11 +1113,13 @@ impl LspStudioApp {
             .tr("Configuración — FerriLSP", "Settings — FerriLSP", "Configuració — FerriLSP");
 
         egui::Window::new(title)
-            .open(&mut open)
+            .title_bar(false)
             .collapsible(false)
             .resizable(true)
-            .default_width(560.0)
-            .default_height(460.0)
+            .default_width(640.0)
+            .default_height(480.0)
+            .min_width(540.0)
+            .min_height(400.0)
             .anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO)
             .frame(
                 Frame::NONE
@@ -1134,7 +1129,25 @@ impl LspStudioApp {
                     .stroke(Stroke::new(1.2_f32, RUST_ACCENT_BORDER)),
             )
             .show(ctx, |ui| {
-                // Settings tabs: General | About
+                // Custom modal header with animated red-hover Close button
+                ui.horizontal(|ui| {
+                    paint_brand_mark(ui, 20.0);
+                    ui.add_space(4.0);
+                    ui.label(
+                        RichText::new(title)
+                            .strong()
+                            .size(15.0)
+                            .color(Color32::from_rgb(245, 240, 236)),
+                    );
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if animated_close_button(ui, "settings_close_btn") {
+                            open = false;
+                        }
+                    });
+                });
+                ui.add_space(10.0);
+
+                // 4 spacious Settings tabs: General | About | Licenses | References
                 ui.horizontal(|ui| {
                     let tabs = [
                         (
@@ -1143,7 +1156,15 @@ impl LspStudioApp {
                         ),
                         (
                             SettingsTab::About,
-                            self.lang.tr("Acerca de y Licencias", "About & Licenses", "Quant a i Llicències"),
+                            self.lang.tr("Acerca de", "About", "Quant a"),
+                        ),
+                        (
+                            SettingsTab::Licenses,
+                            self.lang.tr("Licencias", "Licenses", "Llicències"),
+                        ),
+                        (
+                            SettingsTab::References,
+                            self.lang.tr("Referencias", "References", "Referències"),
                         ),
                     ];
                     for (t, label) in tabs {
@@ -1269,10 +1290,7 @@ impl LspStudioApp {
                         {
                             match install_wayland_desktop_icon() {
                                 Ok(path) => {
-                                    self.wayland_install_msg = Some(format!(
-                                        "✓ {}",
-                                        path
-                                    ));
+                                    self.wayland_install_msg = Some(format!("✓ {}", path));
                                 }
                                 Err(err) => {
                                     self.wayland_install_msg = Some(format!("Error: {}", err));
@@ -1290,42 +1308,61 @@ impl LspStudioApp {
                         }
                     }
                     SettingsTab::About => {
-                        ui.horizontal(|ui| {
-                            paint_brand_mark(ui, 42.0);
-                            ui.add_space(10.0);
-                            ui.vertical(|ui| {
-                                ui.label(
-                                    RichText::new("FerriLSP  v0.1.0")
-                                        .strong()
-                                        .size(18.0)
-                                        .color(Color32::from_rgb(248, 244, 240)),
-                                );
-                                ui.label(
-                                    RichText::new(self.lang.tr(
-                                        "Suite de 13 servidores LSP en 100% Safe Rust + Laboratorio visual",
-                                        "Suite of 13 LSP servers in 100% Safe Rust + Visual Studio",
-                                        "Suite de 13 servidors LSP en 100% Safe Rust + Laboratori visual",
-                                    ))
-                                    .size(12.5)
-                                    .color(Color32::from_rgb(175, 170, 165)),
-                                );
-                                ui.label(
-                                    RichText::new("Licencia: MIT OR Apache-2.0  •  #![forbid(unsafe_code)]")
-                                        .size(11.5)
-                                        .color(RUST_ORANGE),
-                                );
+                        Frame::NONE
+                            .fill(Color32::from_rgb(18, 18, 18))
+                            .corner_radius(8.0)
+                            .inner_margin(Margin::same(16))
+                            .stroke(Stroke::new(1.0_f32, Color32::from_rgb(42, 42, 42)))
+                            .show(ui, |ui| {
+                                ui.set_width(ui.available_width());
+                                ui.horizontal(|ui| {
+                                    paint_brand_mark(ui, 48.0);
+                                    ui.add_space(12.0);
+                                    ui.vertical(|ui| {
+                                        ui.label(
+                                            RichText::new("FerriLSP  v0.1.0")
+                                                .strong()
+                                                .size(20.0)
+                                                .color(Color32::from_rgb(248, 244, 240)),
+                                        );
+                                        ui.label(
+                                            RichText::new(self.lang.tr(
+                                                "Suite de 13 servidores LSP independientes en 100% Safe Rust + Laboratorio visual",
+                                                "Suite of 13 standalone LSP servers in 100% Safe Rust + Visual Studio",
+                                                "Suite de 13 servidors LSP independents en 100% Safe Rust + Laboratori visual",
+                                            ))
+                                            .size(13.0)
+                                            .color(Color32::from_rgb(185, 180, 175)),
+                                        );
+                                        ui.add_space(4.0);
+                                        ui.label(
+                                            RichText::new("Licencia: MIT OR Apache-2.0  •  #![forbid(unsafe_code)]  •  LSP 3.18")
+                                                .size(12.0)
+                                                .color(RUST_ORANGE),
+                                        );
+                                    });
+                                });
                             });
-                        });
-
                         ui.add_space(12.0);
                         ui.label(
                             RichText::new(self.lang.tr(
-                                "Dependencias y Licencias",
-                                "Dependencies & Licenses",
-                                "Dependències i Llicències",
+                                "Cada servidor LSP se compila en su propio binario nativo (~480 KB) sin dependencias de Node.js, JVM ni Python, listo para usarse por --stdio en Openidea, Neovim, Helix, Zed y VS Code.",
+                                "Each LSP server compiles into its own native binary (~480 KB) with zero Node.js, JVM, or Python dependencies, ready to run over --stdio in Openidea, Neovim, Helix, Zed, and VS Code.",
+                                "Cada servidor LSP es compila en el seu propi binari natiu (~480 KB) sense dependències de Node.js, JVM ni Python, llest per usar-se via --stdio a Openidea, Neovim, Helix, Zed i VS Code.",
+                            ))
+                            .size(13.0)
+                            .color(Color32::from_rgb(200, 195, 190)),
+                        );
+                    }
+                    SettingsTab::Licenses => {
+                        ui.label(
+                            RichText::new(self.lang.tr(
+                                "Dependencias de Rust y Licencias",
+                                "Rust Dependencies & Licenses",
+                                "Dependències de Rust i Llicències",
                             ))
                             .strong()
-                            .size(13.5)
+                            .size(14.0)
                             .color(Color32::from_rgb(240, 236, 232)),
                         );
                         ui.add_space(6.0);
@@ -1342,42 +1379,43 @@ impl LspStudioApp {
                             ("thiserror", "2.0", "MIT OR Apache-2.0", "Structured error types"),
                             ("kurbo", "0.13", "Apache-2.0 OR MIT", "2D Bézier vector curve geometry"),
                             ("winit", "0.30", "Apache-2.0", "Cross-platform windowing (Wayland/X11)"),
-                            ("wgpu", "30.0", "MIT OR Apache-2.0", "Safe GPU rendering backend"),
                             ("glow", "0.17", "MIT OR Apache-2.0", "OpenGL rendering backend"),
                             ("accesskit", "0.25", "Apache-2.0 OR MIT", "OS accessibility integration"),
                         ];
 
                         ScrollArea::vertical()
                             .id_salt("about_deps_scroll")
-                            .max_height(250.0)
+                            .auto_shrink([false, false])
                             .show(ui, |ui| {
                                 Frame::NONE
                                     .fill(Color32::from_rgb(18, 18, 18))
                                     .corner_radius(6.0)
-                                    .inner_margin(Margin::same(10))
+                                    .inner_margin(Margin::same(12))
                                     .stroke(Stroke::new(1.0_f32, Color32::from_rgb(42, 42, 42)))
                                     .show(ui, |ui| {
+                                        ui.set_width(ui.available_width());
                                         egui::Grid::new("about_deps_grid")
                                             .num_columns(3)
                                             .striped(true)
-                                            .spacing([16.0, 6.0])
+                                            .min_col_width(140.0)
+                                            .spacing([18.0, 7.0])
                                             .show(ui, |ui| {
                                                 ui.label(
                                                     RichText::new("Crate")
                                                         .strong()
-                                                        .size(11.5)
+                                                        .size(12.0)
                                                         .color(Color32::from_rgb(175, 170, 165)),
                                                 );
                                                 ui.label(
                                                     RichText::new(self.lang.tr("Licencia", "License", "Llicència"))
                                                         .strong()
-                                                        .size(11.5)
+                                                        .size(12.0)
                                                         .color(Color32::from_rgb(175, 170, 165)),
                                                 );
                                                 ui.label(
                                                     RichText::new(self.lang.tr("Descripción", "Description", "Descripció"))
                                                         .strong()
-                                                        .size(11.5)
+                                                        .size(12.0)
                                                         .color(Color32::from_rgb(175, 170, 165)),
                                                 );
                                                 ui.end_row();
@@ -1392,21 +1430,21 @@ impl LspStudioApp {
                                                     );
                                                     ui.label(
                                                         RichText::new(lic)
-                                                            .size(11.0)
+                                                            .size(11.5)
                                                             .color(Color32::from_rgb(82, 214, 146)),
                                                     );
                                                     ui.label(
                                                         RichText::new(desc)
-                                                            .size(11.0)
-                                                            .color(Color32::from_rgb(150, 145, 140)),
+                                                            .size(11.5)
+                                                            .color(Color32::from_rgb(160, 155, 150)),
                                                     );
                                                     ui.end_row();
                                                 }
                                             });
                                     });
                             });
-
-                        ui.add_space(12.0);
+                    }
+                    SettingsTab::References => {
                         ui.label(
                             RichText::new(self.lang.tr(
                                 "Repositorios LSP de referencia (proyectos originales)",
@@ -1414,7 +1452,7 @@ impl LspStudioApp {
                                 "Repositoris LSP de referència (projectes originals)",
                             ))
                             .strong()
-                            .size(13.5)
+                            .size(14.0)
                             .color(Color32::from_rgb(240, 236, 232)),
                         );
                         ui.add_space(6.0);
@@ -1436,30 +1474,46 @@ impl LspStudioApp {
 
                         ScrollArea::vertical()
                             .id_salt("about_repos_scroll")
-                            .max_height(180.0)
+                            .auto_shrink([false, false])
                             .show(ui, |ui| {
                                 Frame::NONE
                                     .fill(Color32::from_rgb(18, 18, 18))
                                     .corner_radius(6.0)
-                                    .inner_margin(Margin::same(10))
+                                    .inner_margin(Margin::same(12))
                                     .stroke(Stroke::new(1.0_f32, Color32::from_rgb(42, 42, 42)))
                                     .show(ui, |ui| {
+                                        ui.set_width(ui.available_width());
                                         egui::Grid::new("about_repos_grid")
                                             .num_columns(2)
                                             .striped(true)
-                                            .spacing([16.0, 5.0])
+                                            .min_col_width(180.0)
+                                            .spacing([20.0, 7.0])
                                             .show(ui, |ui| {
+                                                ui.label(
+                                                    RichText::new(self.lang.tr("Lenguaje", "Language", "Llenguatge"))
+                                                        .strong()
+                                                        .size(12.0)
+                                                        .color(Color32::from_rgb(175, 170, 165)),
+                                                );
+                                                ui.label(
+                                                    RichText::new(self.lang.tr("Repositorio", "Repository", "Repositori"))
+                                                        .strong()
+                                                        .size(12.0)
+                                                        .color(Color32::from_rgb(175, 170, 165)),
+                                                );
+                                                ui.end_row();
+
                                                 for (lang_lbl, repo_name, url) in ref_repos {
                                                     ui.label(
                                                         RichText::new(lang_lbl)
                                                             .strong()
-                                                            .size(11.5)
+                                                            .size(12.0)
                                                             .color(Color32::from_rgb(235, 230, 225)),
                                                     );
                                                     ui.hyperlink_to(
                                                         RichText::new(repo_name)
                                                             .monospace()
-                                                            .size(11.5)
+                                                            .size(12.0)
                                                             .color(Color32::from_rgb(96, 185, 250)),
                                                         url,
                                                     );
@@ -2625,6 +2679,40 @@ fn metric_pill(ui: &mut egui::Ui, label: &str, value: &str, accent: Color32) {
                 ui.label(RichText::new(value).size(11.5).strong().color(accent));
             });
         });
+}
+
+fn animated_close_button(ui: &mut egui::Ui, id_salt: &'static str) -> bool {
+    let id = ui.scope_id().with(id_salt);
+    let prev_hov = ui.ctx().data(|d| d.get_temp::<bool>(id).unwrap_or(false));
+    let bg = if prev_hov {
+        Color32::from_rgb(198, 40, 40)
+    } else {
+        Color32::TRANSPARENT
+    };
+    let fg = if prev_hov {
+        Color32::WHITE
+    } else {
+        Color32::from_rgb(185, 180, 175)
+    };
+    let resp = Frame::NONE
+        .fill(bg)
+        .corner_radius(5.0)
+        .inner_margin(Margin::symmetric(6, 4))
+        .show(ui, |ui| {
+            ui.add(
+                AnimatedIcon::new(Icon::LuX)
+                    .size(15.0)
+                    .trigger(Trigger::Active(prev_hov))
+                    .sense(egui::Sense::hover())
+                    .color(fg),
+            );
+        })
+        .response
+        .interact(egui::Sense::click())
+        .on_hover_cursor(CursorIcon::PointingHand);
+    let is_hov = resp.hovered();
+    ui.ctx().data_mut(|d| d.insert_temp(id, is_hov));
+    resp.clicked()
 }
 
 fn sidebar_divider(ui: &mut egui::Ui) {
