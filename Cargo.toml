@@ -1,6 +1,6 @@
 [package]
 name = "ferrilsp"
-version = "0.1.0"
+version = "0.1.2"
 edition = "2021"
 default-run = "ferrilsp"
 description = "FerriLSP — Memory-safe Rust LSP Suite (13 standalone LSP servers + FerriLSP Desktop Studio)"

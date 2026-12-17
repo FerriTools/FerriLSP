@@ -499,7 +499,7 @@ impl eframe::App for LspStudioApp {
                             .color(Color32::from_rgb(245, 240, 236)),
                     );
                     ui.label(
-                        RichText::new("0.1.0")
+                        RichText::new("0.1.2")
                             .size(11.5)
                             .color(Color32::from_rgb(138, 132, 128)),
                     );
@@ -792,7 +792,7 @@ impl eframe::App for LspStudioApp {
                     );
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.label(
-                            RichText::new("FerriLSP 0.1.0  •  13 Rust LSPs  •  --stdio")
+                            RichText::new("FerriLSP 0.1.2  •  13 Rust LSPs  •  --stdio")
                                 .size(11.0)
                                 .color(Color32::from_rgb(138, 132, 128)),
                         );
@@ -1320,7 +1320,7 @@ impl LspStudioApp {
                                     ui.add_space(12.0);
                                     ui.vertical(|ui| {
                                         ui.label(
-                                            RichText::new("FerriLSP  v0.1.0")
+                                            RichText::new("FerriLSP  v0.1.2")
                                                 .strong()
                                                 .size(20.0)
                                                 .color(Color32::from_rgb(248, 244, 240)),
