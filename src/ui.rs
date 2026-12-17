@@ -1336,9 +1336,13 @@ impl LspStudioApp {
                                         );
                                         ui.add_space(4.0);
                                         ui.label(
-                                            RichText::new("Licencia: MIT OR Apache-2.0  •  #![forbid(unsafe_code)]  •  LSP 3.18")
-                                                .size(12.0)
-                                                .color(RUST_ORANGE),
+                                            RichText::new(self.lang.tr(
+                                                "Licencia: MIT OR Apache-2.0  •  100% Rust seguro en memoria  •  LSP 3.18",
+                                                "License: MIT OR Apache-2.0  •  100% Memory-Safe Rust  •  LSP 3.18",
+                                                "Llicència: MIT OR Apache-2.0  •  100% Rust segur en memòria  •  LSP 3.18",
+                                            ))
+                                            .size(12.0)
+                                            .color(RUST_ORANGE),
                                         );
                                     });
                                 });
