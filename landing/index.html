@@ -87,8 +87,8 @@
               <span class="metric-label" data-i18n="m_speed">Latencia de análisis en release</span>
             </article>
             <article class="metric-card">
-              <span class="metric-value">0 unsafe</span>
-              <span class="metric-label" data-i18n="m_safe">#![forbid(unsafe_code)]</span>
+              <span class="metric-value">19/19</span>
+              <span class="metric-label" data-i18n="m_safe">Tests de conformidad LSP</span>
             </article>
           </div>
         </div>
@@ -119,19 +119,29 @@
 
           <div class="external-callout">
             <div>
-              <strong data-i18n="phoxite_title">¿Buscas PHP, Symfony, WordPress o Twig?</strong>
+              <strong data-i18n="phoxite_title">¿Buscas PHP o TOML ya hechos en Rust?</strong>
               <p class="muted" data-i18n="phoxite_desc">
-                FerriLSP enlaza directamente con Phoxite, un motor LSP de PHP ya escrito en Rust.
+                FerriLSP integra visor Markdown y enlace directo a Phoxite (PHP/Laravel/Symfony/Twig) y Taplo (TOML v1.0.0).
               </p>
             </div>
-            <a
-              class="btn btn-secondary"
-              href="https://github.com/samehelhawary/phoxite"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              github.com/samehelhawary/phoxite ↗
-            </a>
+            <div class="hero-actions">
+              <a
+                class="btn btn-secondary"
+                href="https://github.com/samehelhawary/phoxite"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Phoxite (PHP) ↗
+              </a>
+              <a
+                class="btn btn-secondary"
+                href="https://github.com/tamasfe/taplo"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Taplo (TOML) ↗
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -233,9 +243,11 @@
           <h2 data-i18n="qs_title">Compilar y conectar con Openidea</h2>
           <div class="code-grid">
             <div class="code-card">
-              <h3 data-i18n="qs_build">1. Compilar todos los binarios optimizados</h3>
-              <pre><code>cargo build --release --bins
-cargo test</code></pre>
+              <h3 data-i18n="qs_build">1. Compilar con Make (release o debug)</h3>
+              <pre><code>make all        # 13 LSPs + FerriLSP (release)
+make ts         # solo TypeScript LSP (release)
+make app-debug  # solo FerriLSP app (debug)
+make test       # 19 tests de conformidad</code></pre>
             </div>
             <div class="code-card">
               <h3 data-i18n="qs_openidea">2. Añadir cualquier servidor en Openidea</h3>
@@ -255,6 +267,6 @@ Command:  /ruta/target/release/ts-lsp-rust --stdio</code></pre>
       </div>
     </footer>
 
-    <script type="module" src="app.js"></script>
+    <script defer src="app.js"></script>
   </body>
 </html>
