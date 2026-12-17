@@ -1385,6 +1385,68 @@ impl LspStudioApp {
                                             });
                                     });
                             });
+
+                        ui.add_space(12.0);
+                        ui.label(
+                            RichText::new(self.lang.tr(
+                                "Repositorios LSP de referencia (proyectos originales)",
+                                "Reference LSP Repositories (upstream originals)",
+                                "Repositoris LSP de referència (projectes originals)",
+                            ))
+                            .strong()
+                            .size(13.5)
+                            .color(Color32::from_rgb(240, 236, 232)),
+                        );
+                        ui.add_space(6.0);
+
+                        let ref_repos = [
+                            ("TypeScript", "typescript-language-server", "https://github.com/typescript-language-server/typescript-language-server"),
+                            ("YAML", "redhat-developer/yaml-language-server", "https://github.com/redhat-developer/yaml-language-server"),
+                            ("Tailwind CSS", "tailwindlabs/tailwindcss-intellisense", "https://github.com/tailwindlabs/tailwindcss-intellisense"),
+                            ("SQL", "sqls-server/sqls", "https://github.com/sqls-server/sqls"),
+                            ("Bash / Shell", "bash-lsp/bash-language-server", "https://github.com/bash-lsp/bash-language-server"),
+                            ("HTML/CSS/JSON/ESLint", "hrsh7th/vscode-langservers-extracted", "https://github.com/hrsh7th/vscode-langservers-extracted"),
+                            ("Dockerfile", "rcjsuen/dockerfile-language-server-nodejs", "https://github.com/rcjsuen/dockerfile-language-server-nodejs"),
+                            ("Markdown", "artempyanykh/marksman", "https://github.com/artempyanykh/marksman"),
+                            ("XML", "eclipse-lemminx/lemminx", "https://github.com/eclipse-lemminx/lemminx"),
+                            ("Laravel / Blade", "laravel/lsp", "https://github.com/laravel/lsp"),
+                            ("PHP (Externo Rust)", "samehelhawary/phoxite", "https://github.com/samehelhawary/phoxite"),
+                        ];
+
+                        ScrollArea::vertical()
+                            .id_salt("about_repos_scroll")
+                            .max_height(180.0)
+                            .show(ui, |ui| {
+                                Frame::NONE
+                                    .fill(Color32::from_rgb(18, 18, 18))
+                                    .corner_radius(6.0)
+                                    .inner_margin(Margin::same(10))
+                                    .stroke(Stroke::new(1.0_f32, Color32::from_rgb(42, 42, 42)))
+                                    .show(ui, |ui| {
+                                        egui::Grid::new("about_repos_grid")
+                                            .num_columns(2)
+                                            .striped(true)
+                                            .spacing([16.0, 5.0])
+                                            .show(ui, |ui| {
+                                                for (lang_lbl, repo_name, url) in ref_repos {
+                                                    ui.label(
+                                                        RichText::new(lang_lbl)
+                                                            .strong()
+                                                            .size(11.5)
+                                                            .color(Color32::from_rgb(235, 230, 225)),
+                                                    );
+                                                    ui.hyperlink_to(
+                                                        RichText::new(repo_name)
+                                                            .monospace()
+                                                            .size(11.5)
+                                                            .color(Color32::from_rgb(96, 185, 250)),
+                                                        url,
+                                                    );
+                                                    ui.end_row();
+                                                }
+                                            });
+                                    });
+                            });
                     }
                 }
             });

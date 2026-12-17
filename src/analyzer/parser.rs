@@ -782,7 +782,10 @@ fn parse_fn_signature(
                     current.clear();
                 }
                 _ => {
-                    if !current.is_empty() && !matches!(tok.kind, TokenKind::Colon | TokenKind::Question) {
+                    if !current.is_empty()
+                        && !matches!(tok.kind, TokenKind::Colon | TokenKind::Question | TokenKind::Dot)
+                        && !current.ends_with('.')
+                    {
                         current.push(' ');
                     }
                     current.push_str(&tok.text);
