@@ -299,35 +299,9 @@ impl Lang {
 
     pub fn blueprint_intro(self) -> &'static str {
         self.tr(
-            "El Language Server Protocol (LSP) separa el editor (Openidea, VS Code, Neovim, Helix) del cerebro del lenguaje. Este proyecto en Rust está dividido en 5 capas limpias para clonar cualquier lenguaje en ejecutables ultraligeros:",
-            "The Language Server Protocol (LSP) decouples your editor (Openidea, VS Code, Neovim, Helix) from the language brain. This Rust project is split into 5 clean layers to clone any language into ultra-lightweight binaries:",
-            "El Language Server Protocol (LSP) separa l'editor (Openidea, VS Code, Neovim, Helix) del cervell del llenguatge. Aquest projecte en Rust està dividit en 5 capes netes per clonar qualsevol llenguatge en executables ultralleugers:",
+            "El Language Server Protocol (LSP) separa el editor (Openidea, VS Code, Neovim, Helix) del cerebro del lenguaje. Explora las 5 capas, las fichas de los 13 servidores y la guía de conexión:",
+            "The Language Server Protocol (LSP) decouples your editor (Openidea, VS Code, Neovim, Helix) from the language brain. Explore the 5 layers, all 13 server specs, and the setup guide:",
+            "El Language Server Protocol (LSP) separa l'editor (Openidea, VS Code, Neovim, Helix) del cervell del llenguatge. Explora les 5 capes, les fitxes dels 13 servidors i la guia de connexió:",
         )
-    }
-
-    pub fn blueprint_pillars(self) -> [(&'static str, &'static str); 5] {
-        match self {
-            Lang::Es => [
-                ("1. Transporte JSON-RPC 2.0 (--stdio)", "Lee y escribe mensajes por entrada/salida estándar usando cabeceras 'Content-Length: N'. Reutilizable al 100% para todos los LSP."),
-                ("2. Handshake y Capacidades (initialize)", "Al arrancar, el servidor anuncia qué sabe hacer: Hover, Definiciones, Autocompletado, Formateo, Diagnósticos y Quick-Fix."),
-                ("3. Almacén Incremental de Documentos", "Mantiene en memoria los archivos abiertos (didOpen, didChange, didClose) y traduce posiciones UTF-16 a bytes de Rust."),
-                ("4. Motor del Lenguaje (Lexer + Parser + Símbolos)  ★ ÚNICA CAPA QUE CAMBIAS", "Convierte el texto en tokens, construye la tabla de símbolos y detecta errores. Al clonar otro lenguaje, solo cambias este módulo."),
-                ("5. Funciones del Editor (Handlers LSP)", "Responde a las peticiones del editor usando la tabla de símbolos: diagnósticos en vivo, tarjetas Hover, Ir a Definición y Formateo."),
-            ],
-            Lang::En => [
-                ("1. JSON-RPC 2.0 Transport (--stdio)", "Reads and writes framed messages over stdin/stdout with 'Content-Length: N' headers. 100% shared across every LSP."),
-                ("2. Capabilities Handshake (initialize)", "On startup, the server advertises its capabilities: Hover, Definitions, Completion, Formatting, Diagnostics, and Quick-Fixes."),
-                ("3. Incremental Document Store", "Keeps open documents in memory (didOpen, didChange, didClose) and maps UTF-16 positions to Rust byte offsets."),
-                ("4. Language Engine (Lexer + Parser + Symbols)  ★ ONLY LAYER YOU SWAP", "Tokenizes source text, builds the symbol table, and runs diagnostics. Cloning a new language only requires implementing this engine."),
-                ("5. Editor Features (LSP Handlers)", "Answers editor requests from the symbol index: live diagnostics, Hover cards, Go to Definition, Rename, and Formatting."),
-            ],
-            Lang::Ca => [
-                ("1. Transport JSON-RPC 2.0 (--stdio)", "Llegeix i escriu missatges per entrada/sortida estàndard amb capçaleres 'Content-Length: N'. 100% reutilitzable per a tots els LSP."),
-                ("2. Handshake i Capacitats (initialize)", "En arrencar, el servidor anuncia què sap fer: Hover, Definicions, Autocompletat, Formatació, Diagnòstics i Quick-Fix."),
-                ("3. Magatzem Incremental de Documents", "Manté en memòria els fitxers oberts (didOpen, didChange, didClose) i tradueix posicions UTF-16 a bytes de Rust."),
-                ("4. Motor del Llenguatge (Lexer + Parser + Símbols)  ★ ÚNICA CAPA QUE CANVIES", "Converteix el text en tokens, construeix la taula de símbols i detecta errors. Per clonar un altre llenguatge, només canvies aquest mòdul."),
-                ("5. Funcions de l'Editor (Handlers LSP)", "Respon a les peticions de l'editor amb la taula de símbols: diagnòstics en viu, targetes Hover, Anar a Definició i Formatació."),
-            ],
-        }
     }
 }

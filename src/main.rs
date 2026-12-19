@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+mod blueprint;
 mod brand_icon;
 mod highlight;
 mod i18n;

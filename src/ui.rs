@@ -11,6 +11,7 @@ use animateicons::egui::{AnimatedIcon, Icon, Trigger};
 use eframe::egui::{self, Color32, CursorIcon, FontId, Frame, Margin, RichText, ScrollArea, Stroke, TextEdit, Vec2};
 use serde_json::json;
 
+use crate::blueprint::{render_blueprint, BlueprintAction, BlueprintState};
 use crate::brand_icon::{
     install_wayland_desktop_icon, paint_brand_mark, RUST_ACCENT_BORDER, RUST_CARD_FILL,
     RUST_ORANGE, RUST_SIDEBAR, RUST_SIDEBAR_ACTIVE,
@@ -162,6 +163,7 @@ pub struct LspStudioApp {
     show_settings: bool,
     settings_tab: SettingsTab,
     wayland_install_msg: Option<String>,
+    blueprint: BlueprintState,
     server: LspServer,
     yaml_server: YamlLspServer,
     yaml_code: String,
@@ -223,6 +225,7 @@ impl LspStudioApp {
             show_settings: false,
             settings_tab: SettingsTab::General,
             wayland_install_msg: None,
+            blueprint: BlueprintState::default(),
             server,
             yaml_server,
             yaml_code: SAMPLE_YAML.to_string(),
@@ -2510,107 +2513,30 @@ impl LspStudioApp {
         });
     }
 
-    fn render_blueprint(&self, ui: &mut egui::Ui) {
-        ScrollArea::vertical().show(ui, |ui| {
-            card_frame().show(ui, |ui| {
-                ui.label(
-                    RichText::new(self.lang.blueprint_title())
-                        .strong()
-                        .size(18.0)
-                        .color(Color32::from_rgb(125, 211, 252)),
-                );
-                ui.add_space(4.0);
-                ui.label(
-                    RichText::new(self.lang.blueprint_intro())
-                        .size(13.0)
-                        .color(Color32::from_rgb(203, 213, 225)),
-                );
-                ui.add_space(12.0);
-
-                let accents = [
-                    Color32::from_rgb(56, 189, 248),
-                    Color32::from_rgb(129, 140, 248),
-                    Color32::from_rgb(167, 139, 250),
-                    Color32::from_rgb(52, 211, 153),
-                    Color32::from_rgb(251, 191, 36),
-                ];
-                for ((title, desc), accent) in self.lang.blueprint_pillars().into_iter().zip(accents) {
-                    Frame::NONE
-                        .fill(Color32::from_rgb(17, 24, 39))
-                        .corner_radius(8.0)
-                        .inner_margin(Margin::same(12))
-                        .stroke(Stroke::new(1.0_f32, accent))
-                        .show(ui, |ui| {
-                            ui.label(RichText::new(title).strong().size(14.0).color(accent));
-                            ui.add_space(3.0);
-                            ui.label(
-                                RichText::new(desc)
-                                    .size(12.5)
-                                    .color(Color32::from_rgb(203, 213, 225)),
-                            );
-                        });
-                    ui.add_space(8.0);
-                }
-            });
-
-            ui.add_space(10.0);
-
-            ui.columns(2, |cols| {
-                card_frame().show(&mut cols[0], |ui| {
-                    ui.label(
-                        RichText::new("Cómo funciona TypeScript LSP (ts-lsp-rust)")
-                            .strong()
-                            .size(15.0)
-                            .color(Color32::from_rgb(56, 189, 248)),
-                    );
-                    ui.add_space(6.0);
-                    ui.label("• Lexer + Parser TS/JS: separa palabras clave, tipos, cadenas, comentarios JSDoc y bloques en una sola pasada.");
-                    ui.label("• Tabla de símbolos y referencias: indexa funciones, clases, interfaces, tipos, enums y variables con sus ámbitos.");
-                    ui.label("• Diagnósticos en vivo: llaves/cadenas sin cerrar (TS1002/TS1005), redeclaraciones (TS2451), uso de 'any' (TS7006), variables sin usar (TS6133), await fuera de async (TS1308) y código inalcanzable (TS7027).");
-                    ui.label("• Extras LSP: Semantic Tokens (12 tipos / 6 modificadores), Inlay Hints, Signature Help, Hover, Rename y Quick-Fix.");
-                    ui.add_space(6.0);
-                    Frame::NONE
-                        .fill(Color32::from_rgb(15, 23, 42))
-                        .corner_radius(6.0)
-                        .inner_margin(Margin::same(8))
-                        .show(ui, |ui| {
-                            ui.label(
-                                RichText::new("Openidea -> Nombre: ts-lsp-rust | Lenguaje: typescript\nCommand: app/target/release/ts-lsp-rust --stdio")
-                                    .monospace()
-                                    .size(11.5)
-                                    .color(Color32::from_rgb(134, 239, 172)),
-                            );
-                        });
-                });
-
-                card_frame().show(&mut cols[1], |ui| {
-                    ui.label(
-                        RichText::new("Cómo funciona YAML LSP (yaml-lsp-rust)")
-                            .strong()
-                            .size(15.0)
-                            .color(Color32::from_rgb(52, 211, 153)),
-                    );
-                    ui.add_space(6.0);
-                    ui.label("• Analizador por indentación YAML 1.2: construye la jerarquía de claves (ej. services.api.ports) y rangos plegables.");
-                    ui.label("• Anclas y alias (&ancla / *alias): conecta cada alias con su ancla para Ir a Definición y Renombrado global.");
-                    ui.label("• Diagnósticos YAML: tabulaciones prohibidas (YAML001), claves duplicadas (YAML002), falta espacio tras ':' (YAML003), comillas sin cerrar (YAML004), anclas sin usar (YAML005) y alias indefinidos (YAML006).");
-                    ui.label("• Extras LSP: detección automática de '$schema' con enlaces clicables y CodeLens, Hover con tipos inferidos y Formateo.");
-                    ui.add_space(6.0);
-                    Frame::NONE
-                        .fill(Color32::from_rgb(15, 23, 42))
-                        .corner_radius(6.0)
-                        .inner_margin(Margin::same(8))
-                        .show(ui, |ui| {
-                            ui.label(
-                                RichText::new("Openidea -> Nombre: yaml-lsp-rust | Lenguaje: yaml\nCommand: app/target/release/yaml-lsp-rust --stdio")
-                                    .monospace()
-                                    .size(11.5)
-                                    .color(Color32::from_rgb(134, 239, 172)),
-                            );
-                        });
-                });
-            });
-        });
+    fn render_blueprint(&mut self, ui: &mut egui::Ui) {
+        match render_blueprint(ui, self.lang, &mut self.blueprint) {
+            BlueprintAction::None => {}
+            BlueprintAction::OpenWireMonitor => {
+                self.active_tab = ActiveTab::WireMonitor;
+            }
+            BlueprintAction::OpenLspIndex(idx) => {
+                self.active_tab = match idx {
+                    0 => ActiveTab::TypeScript,
+                    1 => ActiveTab::Yaml,
+                    2 => ActiveTab::Tailwind,
+                    3 => ActiveTab::Sql,
+                    4 => ActiveTab::Bash,
+                    5 => ActiveTab::Html,
+                    6 => ActiveTab::Css,
+                    7 => ActiveTab::Json,
+                    8 => ActiveTab::Eslint,
+                    9 => ActiveTab::Dockerfile,
+                    10 => ActiveTab::Markdown,
+                    11 => ActiveTab::Xml,
+                    _ => ActiveTab::Laravel,
+                };
+            }
+        }
     }
 }
 
