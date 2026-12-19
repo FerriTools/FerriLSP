@@ -370,7 +370,7 @@ fn render_pipeline_tab(ui: &mut egui::Ui, lang: Lang, state: &mut BlueprintState
                 "The very first request is 'initialize'. The server replies with its capabilities: Hover, Definitions, Completion, Formatting, Diagnostics, and Quick-Fixes.",
                 "El primer missatge sempre és 'initialize'. El servidor respon amb les seves capacitats: Hover, Definicions, Autocompletat, Formatació, Diagnòstics o Quick-Fix.",
             ),
-            "{\n  \"serverInfo\": { \"name\": \"ts-lsp-rust\", \"version\": \"0.1.2\" },\n  \"capabilities\": { \"textDocumentSync\": 2, \"hoverProvider\": true, \"definitionProvider\": true }\n}",
+            concat!("{\n  \"serverInfo\": { \"name\": \"ts-lsp-rust\", \"version\": \"", env!("CARGO_PKG_VERSION"), "\" },\n  \"capabilities\": { \"textDocumentSync\": 2, \"hoverProvider\": true, \"definitionProvider\": true }\n}"),
         ),
         (
             "03",

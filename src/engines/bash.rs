@@ -29,7 +29,7 @@ impl LanguageEngine for BashEngine {
     }
 
     fn server_version(&self) -> &'static str {
-        "0.1.0 (compat bash-language-server 5.8.1)"
+        concat!(env!("CARGO_PKG_VERSION"), " (compat bash-language-server 5.8.1)")
     }
 
     fn completion_triggers(&self) -> &'static [&'static str] {

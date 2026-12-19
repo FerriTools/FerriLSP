@@ -30,7 +30,7 @@ impl LanguageEngine for MarkdownEngine {
     }
 
     fn server_version(&self) -> &'static str {
-        "0.1.0 (compat marksman)"
+        concat!(env!("CARGO_PKG_VERSION"), " (compat marksman)")
     }
 
     fn completion_triggers(&self) -> &'static [&'static str] {

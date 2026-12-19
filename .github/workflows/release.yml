@@ -9,7 +9,7 @@ on:
       version:
         description: 'Release version without leading v (e.g. 0.1.0)'
         required: true
-        default: '0.1.2'
+        default: '0.1.3'
 
 permissions:
   contents: write
@@ -189,6 +189,8 @@ jobs:
   build-macos:
     name: macOS (${{ matrix.arch }})
     runs-on: macos-latest
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
     strategy:
       fail-fast: false
       matrix:
@@ -209,6 +211,12 @@ jobs:
             echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Configure macOS SDK
+        run: |
+          SDK_PATH="$(xcrun --sdk macosx --show-sdk-path)"
+          echo "SDKROOT=${SDK_PATH}" >> "$GITHUB_ENV"
+          echo "Using macOS SDK: ${SDK_PATH} (MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET})"
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -216,11 +224,12 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: macos-${{ matrix.arch }}
+          env-vars: MACOSX_DEPLOYMENT_TARGET
 
       - name: Build all release binaries
         run: cargo build --release --bins --target ${{ matrix.target }}
 
-      - name: Package macOS tar.gz
+      - name: Verify architecture, ad-hoc sign & package macOS tar.gz
         run: |
           VERSION="${{ steps.ver.outputs.version }}"
           mkdir -p dist out
@@ -228,8 +237,39 @@ jobs:
                    bash-lsp-rust html-lsp-rust css-lsp-rust json-lsp-rust eslint-lsp-rust \
                    dockerfile-lsp-rust markdown-lsp-rust xml-lsp-rust laravel-lsp-rust; do
             install -m 755 "target/${{ matrix.target }}/release/$b" "dist/$b"
+            codesign --force --sign - "dist/$b"
           done
-          tar -czf "out/ferrilsp-${VERSION}-macos-${{ matrix.arch }}.tar.gz" -C dist .
+          lipo -info dist/ferrilsp
+          lipo -info dist/ferrilsp | grep -q "${{ matrix.arch }}"
+          lipo -info dist/ts-lsp-rust | grep -q "${{ matrix.arch }}"
+          COPYFILE_DISABLE=1 tar -czf "out/ferrilsp-${VERSION}-macos-${{ matrix.arch }}.tar.gz" -C dist .
+
+      - name: Smoke test native arm64 LSP handshakes
+        if: matrix.arch == 'arm64'
+        run: |
+          python3 - <<'EOF'
+          import json, subprocess
+
+          def frame(obj):
+              body = json.dumps(obj).encode("utf-8")
+              return f"Content-Length: {len(body)}\r\n\r\n".encode("utf-8") + body
+
+          payload = (
+              frame({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
+              + frame({"jsonrpc": "2.0", "id": 2, "method": "shutdown", "params": None})
+              + frame({"jsonrpc": "2.0", "method": "exit", "params": None})
+          )
+          for bin_name in ["ts-lsp-rust", "yaml-lsp-rust", "json-lsp-rust"]:
+              res = subprocess.run(
+                  [f"dist/{bin_name}", "--stdio"],
+                  input=payload,
+                  capture_output=True,
+                  timeout=10,
+              )
+              out = res.stdout.decode("utf-8", errors="replace")
+              assert res.returncode == 0 and f'"name":"{bin_name}"' in out, f"{bin_name} failed"
+              print(f"OK macOS arm64: {bin_name}")
+          EOF
 
       - name: Upload macOS artifact
         uses: actions/upload-artifact@v4

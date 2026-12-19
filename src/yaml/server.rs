@@ -16,7 +16,7 @@ use crate::lsp::transport::{read_message, write_message, TransportError};
 use crate::yaml::analyzer::{analyze_yaml, format_yaml, YamlAnalysis};
 
 pub const YAML_SERVER_NAME: &str = "yaml-lsp-rust";
-pub const YAML_SERVER_VERSION: &str = "0.1.0 (compat yaml-language-server 2.1.0)";
+pub const YAML_SERVER_VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), " (compat yaml-language-server 2.1.0)");
 
 const YAML_COMPLETION_SUGGESTIONS: &[(&str, &str)] = &[
     ("apiVersion", "Kubernetes API version (e.g. apps/v1)"),

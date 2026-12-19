@@ -20,7 +20,7 @@ impl LanguageEngine for JsonEngine {
     }
 
     fn server_version(&self) -> &'static str {
-        "0.1.0 (compat vscode-json-language-server 4.10.0)"
+        concat!(env!("CARGO_PKG_VERSION"), " (compat vscode-json-language-server 4.10.0)")
     }
 
     fn completion_triggers(&self) -> &'static [&'static str] {

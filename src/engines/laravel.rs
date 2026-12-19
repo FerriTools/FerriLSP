@@ -33,7 +33,7 @@ impl LanguageEngine for LaravelEngine {
     }
 
     fn server_version(&self) -> &'static str {
-        "0.1.0 (compat laravel/lsp)"
+        concat!(env!("CARGO_PKG_VERSION"), " (compat laravel/lsp)")
     }
 
     fn completion_triggers(&self) -> &'static [&'static str] {

@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 pub const SERVER_NAME: &str = "ts-lsp-rust";
-pub const SERVER_VERSION: &str = "0.1.0 (compat typescript-language-server 6.1.0)";
+pub const SERVER_VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), " (compat typescript-language-server 6.1.0)");
 
 pub const SUPPORTED_LANGUAGE_IDS: &[&str] = &[
     "typescript",

@@ -18,7 +18,7 @@ impl LanguageEngine for XmlEngine {
     }
 
     fn server_version(&self) -> &'static str {
-        "0.1.0 (compat Eclipse lemminx)"
+        concat!(env!("CARGO_PKG_VERSION"), " (compat Eclipse lemminx)")
     }
 
     fn completion_triggers(&self) -> &'static [&'static str] {

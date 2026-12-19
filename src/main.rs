@@ -33,7 +33,7 @@ fn main() {
         .with_maximized(!is_screenshot)
         .with_inner_size([1360.0, 840.0])
         .with_min_inner_size([960.0, 640.0])
-        .with_title("FerriLSP 0.1.2")
+        .with_title(concat!("FerriLSP ", env!("CARGO_PKG_VERSION")))
         .with_icon(brand_icon::generate_window_icon());
 
     if is_screenshot {
