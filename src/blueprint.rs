@@ -756,64 +756,65 @@ fn render_catalog_tab(ui: &mut egui::Ui, lang: Lang, state: &mut BlueprintState)
 
             ui.add_space(14.0);
 
-            // Two columns: Capabilities & Diagnostic codes
-            ui.columns(2, |cols| {
-                cols[0].label(
-                    RichText::new(lang.tr(
-                        "Capacidades LSP activas",
-                        "Active LSP Capabilities",
-                        "Capacitats LSP actives",
-                    ))
-                    .strong()
-                    .size(12.5)
-                    .color(Color32::from_rgb(185, 180, 175)),
-                );
-                cols[0].add_space(6.0);
-                cols[0].horizontal_wrapped(|ui| {
-                    for feat in spec.features {
-                        Frame::NONE
-                            .fill(Color32::from_rgb(34, 34, 34))
-                            .corner_radius(5.0)
-                            .inner_margin(Margin::symmetric(8, 4))
-                            .stroke(Stroke::new(1.0_f32, Color32::from_rgb(52, 52, 52)))
-                            .show(ui, |ui| {
-                                ui.label(
-                                    RichText::new(*feat)
-                                        .size(11.5)
-                                        .color(Color32::from_rgb(230, 225, 220)),
-                                );
-                            });
-                    }
-                });
+            // Full-width clean sections for Capabilities & Diagnostic codes (atomic pills wrap cleanly at any zoom)
+            ui.label(
+                RichText::new(lang.tr(
+                    "Capacidades LSP activas",
+                    "Active LSP Capabilities",
+                    "Capacitats LSP actives",
+                ))
+                .strong()
+                .size(12.5)
+                .color(Color32::from_rgb(185, 180, 175)),
+            );
+            ui.add_space(6.0);
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
+                for feat in spec.features {
+                    ui.add(
+                        egui::Button::new(
+                            RichText::new(*feat)
+                                .size(11.5)
+                                .color(Color32::from_rgb(232, 228, 224)),
+                        )
+                        .fill(Color32::from_rgb(36, 36, 36))
+                        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(56, 56, 56)))
+                        .corner_radius(5.0)
+                        .sense(egui::Sense::hover()),
+                    );
+                }
+            });
 
-                cols[1].label(
-                    RichText::new(lang.tr(
-                        "Códigos de diagnóstico",
-                        "Diagnostic Codes",
-                        "Codis de diagnòstic",
-                    ))
-                    .strong()
-                    .size(12.5)
-                    .color(Color32::from_rgb(185, 180, 175)),
-                );
-                cols[1].add_space(6.0);
-                cols[1].horizontal_wrapped(|ui| {
-                    for code in spec.codes {
-                        Frame::NONE
-                            .fill(Color32::from_rgb(92, 38, 16))
-                            .corner_radius(5.0)
-                            .inner_margin(Margin::symmetric(8, 4))
-                            .show(ui, |ui| {
-                                ui.label(
-                                    RichText::new(*code)
-                                        .monospace()
-                                        .strong()
-                                        .size(11.5)
-                                        .color(Color32::from_rgb(255, 198, 162)),
-                                );
-                            });
-                    }
-                });
+            ui.add_space(12.0);
+
+            ui.label(
+                RichText::new(lang.tr(
+                    "Códigos de diagnóstico",
+                    "Diagnostic Codes",
+                    "Codis de diagnòstic",
+                ))
+                .strong()
+                .size(12.5)
+                .color(Color32::from_rgb(185, 180, 175)),
+            );
+            ui.add_space(6.0);
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
+                for code in spec.codes {
+                    ui.add(
+                        egui::Button::new(
+                            RichText::new(*code)
+                                .monospace()
+                                .strong()
+                                .size(11.5)
+                                .color(Color32::from_rgb(255, 198, 162)),
+                        )
+                        .fill(Color32::from_rgb(92, 38, 16))
+                        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(142, 62, 28)))
+                        .corner_radius(5.0)
+                        .sense(egui::Sense::hover()),
+                    );
+                }
             });
 
             ui.add_space(16.0);
